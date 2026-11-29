@@ -2948,13 +2948,13 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
     <div class="stat-group">
         <div class="row1" style="justify-content:center;gap:10px;flex-wrap:wrap;">
             <span><div class="tp-wrap" id="todayPanel">
-            <div class="tp-tree">
-                <div class="tp-title">📊 一週支出 <small>（點日期可展開類目）</small></div>
-                <div id="weekTree"></div>
-            </div>
-            <div class="tp-tree" id="budgetBox" style="margin-bottom:4px;">
+            <div class="tp-tree" id="budgetBox">
                 <div class="tp-title">💰 本月預算 <button type="button" class="qa-mini" style="float:right;" onclick="openBudgetModal()">✍ 設定</button></div>
                 <div id="budgetBody"></div>
+            </div>
+            <div class="tp-tree" style="margin-bottom:4px;">
+                <div class="tp-title">📊 一週支出 <small>（點日期可展開類目）</small></div>
+                <div id="weekTree"></div>
             </div>
         </div></span>
         </div>
@@ -3209,6 +3209,11 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                                 <table>
                                     <thead><tr><th>項目</th><th>金額</th></tr></thead>
                                     <tbody id="stat-avg-expense-body"></tbody>
+                                </table>
+                                <div style="font-weight:800;font-size:0.85rem;color:var(--text-primary);margin:12px 0 4px;">🏷️ 各類目每月平均支出（同上方區間）</div>
+                                <table>
+                                    <thead><tr><th>類目</th><th>每月平均</th><th>佔比</th></tr></thead>
+                                    <tbody id="stat-avg-category-body"></tbody>
                                 </table>
                                 <div id="stat-avg-expense-note" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;"></div>
                             </div>
@@ -4842,6 +4847,21 @@ function loadLocalData() {
             });
             return map;
         }
+        // 歷年「每月 × 類目」的支出（算法同上：支出 + 飲食收入抵銷），不受目前篩選影響
+        function getAllMonthlyCategoryNet() {
+            const map = {};
+            ((state && state.records) || []).forEach(r => {
+                if (!r.datetime) return;
+                if (r.type === 'expense' || isStatOffsetIncome(r)) {
+                    const m = r.datetime.substring(0, 7);
+                    const c = String(r.category || '').trim() || '未分類';
+                    const amt = parseFloat(r.price) || 0;
+                    if (!map[m]) map[m] = {};
+                    map[m][c] = (map[m][c] || 0) + amt;
+                }
+            });
+            return map;
+        }
         function setAvgRange() {
             try {
                 localStorage.setItem('avgExpFrom', document.getElementById('avgFromMonth').value || '');
@@ -4856,6 +4876,7 @@ function loadLocalData() {
         function renderMonthlyAvgExpense() {
             const body = document.getElementById('stat-avg-expense-body');
             if (!body) return;
+            const catBody = document.getElementById('stat-avg-category-body');
             const note = document.getElementById('stat-avg-expense-note');
             const fromEl = document.getElementById('avgFromMonth');
             const toEl = document.getElementById('avgToMonth');
@@ -4863,6 +4884,7 @@ function loadLocalData() {
             const keys = Object.keys(map).sort();
             if (!keys.length) {
                 body.innerHTML = '<tr><td colspan="2" style="padding:13px;color:var(--text-muted);text-align:center;">無資料</td></tr>';
+                if (catBody) catBody.innerHTML = '<tr><td colspan="3" style="padding:13px;color:var(--text-muted);text-align:center;">無資料</td></tr>';
                 if (note) note.textContent = '';
                 return;
             }
@@ -4911,7 +4933,27 @@ function loadLocalData() {
             html += row('支出最多的月份', `${maxM}　${fmt(map[maxM] || 0)}`, false);
             html += row('支出最少的月份', `${minM}　${fmt(map[minM] || 0)}`, false);
             body.innerHTML = html;
-            if (note) note.textContent = '💡 用全部歷年資料計算（不受上方篩選影響），總支出同樣已扣掉飲食收入；區間內沒有紀錄的月份以 $0 計入平均。';
+
+            // 各類目每月平均：區間內各月份該類目金額加總 ÷ 區間月數（跟上面總平均同一個分母）
+            if (catBody) {
+                const catMap = getAllMonthlyCategoryNet();
+                const catSum = {};
+                list.forEach(m => Object.keys(catMap[m] || {}).forEach(c => { catSum[c] = (catSum[c] || 0) + catMap[m][c]; }));
+                const cats = Object.keys(catSum).filter(c => Math.abs(catSum[c]) > 0.0001)
+                    .sort((a, b) => catSum[a] - catSum[b]);          // 支出為負：花最多的排最上面
+                if (!cats.length || !list.length) {
+                    catBody.innerHTML = '<tr><td colspan="3" style="padding:13px;color:var(--text-muted);text-align:center;">無資料</td></tr>';
+                } else {
+                    let ch = cats.map(c => {
+                        const a = catSum[c] / list.length;
+                        const pct = avg ? (a / avg * 100) : 0;
+                        return `<tr><td>${bdEsc(c)}</td><td style="color:var(--expense-color);font-weight:700;">${fmt(a)}</td><td>${pct.toFixed(1)}%</td></tr>`;
+                    }).join('');
+                    ch += `<tr class="total-row"><td style="font-weight:700;">合計</td><td style="color:var(--expense-color);font-weight:800;">${fmt(avg)}</td><td style="font-weight:700;">100%</td></tr>`;
+                    catBody.innerHTML = ch;
+                }
+            }
+            if (note) note.textContent = '💡 用全部歷年資料計算（不受上方篩選影響），總支出同樣已扣掉飲食收入；區間內沒有紀錄的月份以 $0 計入平均。各類目每月平均＝該類目區間總額 ÷ 區間月數，加起來等於「平均每月總支出」。';
         }
 
         // ----- 類目均值：累計日均 (1日~N日) -----
