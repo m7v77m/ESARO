@@ -3130,7 +3130,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                     <div class="card">
                         <div class="tab-menu">
                             <button class="tab-btn active" onclick="switchTab('tab-table',this)">📋 明細列表</button>
-                            <button class="tab-btn" onclick="switchTab('tab-statistics',this)">📈 月收支餘</button>
+                            <button class="tab-btn" onclick="switchTab('tab-statistics',this)">📈 總表統計</button>
                             <!-- 新增類目均值分頁按鈕 -->
                             <button class="tab-btn" onclick="switchTab('tab-item-analysis',this)">🔍 類目均值</button>
                             <button class="tab-btn" onclick="switchTab('tab-weekly',this)">📅 每週支出</button>
@@ -3200,7 +3200,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
 
                         <div id="tab-statistics" class="tab-content">
                             <div class="stat-section">
-                                <h4>📆 區間每月總支出平均（歷年資料）</h4>
+                                <h4>📆 全部支出平均值（歷年資料）</h4>
                                 <div id="avgRangeBar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:0.8rem;font-weight:700;color:var(--text-primary);">
                                     <span style="white-space:nowrap;">從 <input type="month" id="avgFromMonth" onchange="setAvgRange()" style="padding:4px 8px;border-radius:var(--radius-full);border:1px solid var(--border-color);background:var(--bg-hover);color:#7A5F4B;font-size:0.8rem;font-weight:700;"></span>
                                     <span style="white-space:nowrap;">到 <input type="month" id="avgToMonth" onchange="setAvgRange()" style="padding:4px 8px;border-radius:var(--radius-full);border:1px solid var(--border-color);background:var(--bg-hover);color:#7A5F4B;font-size:0.8rem;font-weight:700;"></span>
@@ -3210,7 +3210,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                                     <thead><tr><th>項目</th><th>金額</th></tr></thead>
                                     <tbody id="stat-avg-expense-body"></tbody>
                                 </table>
-                                <div style="font-weight:800;font-size:0.85rem;color:var(--text-primary);margin:12px 0 4px;">🏷️ 各類目每月平均支出（同上方區間）</div>
+                                <div style="font-weight:800;font-size:0.85rem;color:var(--text-primary);margin:12px 0 4px;">🏷️類目支出平均值（同上方區間）</div>
                                 <table>
                                     <thead><tr><th>類目</th><th>每月平均</th><th>佔比</th></tr></thead>
                                     <tbody id="stat-avg-category-body"></tbody>
