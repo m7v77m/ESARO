@@ -6204,11 +6204,11 @@ async function saveData() {
         flake.innerText = icons[Math.floor(Math.random() * icons.length)];
         
         // 隨機讓每隻小熊的大小、位置、飄落速度都不一樣，才會自然漂亮
-        const size = Math.random() * 20 + 20; // 大小 20px ~ 40px
+        const size = Math.random() * 20 + 20; // 大小 20px ~ 20px
         flake.style.fontSize = size + 'px';
         flake.style.left = Math.random() * window.innerWidth + 'px';
         
-        const duration = Math.random() * 8 + 16; // 飄落速度 8秒 ~ 16秒
+        const duration = Math.random() * 4 + 4; // 飄落速度 4秒 ~ 4秒
         flake.style.animationDuration = duration + 's';
         
         // 隨機微調透明度
@@ -6219,11 +6219,11 @@ async function saveData() {
         // 飄到螢幕最下面後自動消失，網頁才不會卡卡
         setTimeout(() => {
             flake.remove();
-        }, duration * 1000);
+        }, duration * 3000);
     }
 
-    // 每 1000 毫秒（約1秒）自動誕生一隻可愛的拉拉熊
-    setInterval(createRilakkuma, 1000);
+    // 每 3000 毫秒（約3秒）自動誕生一隻可愛的拉拉熊
+    setInterval(createRilakkuma, 3000);
 </script>
 <!-- 🐻 拉拉熊浪漫飄落特效結束 🐻 -->
 
