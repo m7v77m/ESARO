@@ -3483,7 +3483,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
     <div class="text-edit-modal-box" style="max-width:440px;max-height:94vh;overflow-y:auto;">
         <h4>💰 每月預算設定 <span class="text-muted">（留空 = 不設；支出填負數、收入填正數）</span></h4>
         <div id="bdScroll" style="max-height:52vh;overflow-y:auto;">
-            <div class="bd-set-row"><label>📊 每月總預算</label><input type="number" id="bdTotalInput" step="any" placeholder="例：-20000"><button type="button" class="bd-calc-btn" onclick="bdCalcOpen('bdTotalInput','每月總預算')" title="計算機">🧮</button></div>
+            <div class="bd-set-row"><label>📊 總支（自動加總）</label><input type="number" id="bdTotalInput" step="any" readonly placeholder="自動 = 各類目加總" style="opacity:.85;"></div>
             <div id="bdCatInputs"></div>
         </div>
         <div id="bdCalcPop" class="calculator-pop" style="display:none;position:static;width:auto;margin:10px 0 0;box-shadow:none;">
@@ -4154,7 +4154,8 @@ function loadLocalData() {
             if (!el) return;
             const b = state.budgets || {};
             const catBudgets = Object.entries(b.cats || {}).filter(([, v]) => parseFloat(v));
-            const totalBudget = parseFloat(b.total) || 0;
+            // ★ 總支 = 各類目預算加總（不再是獨立金額）
+            const totalBudget = catBudgets.reduce((t, [, v]) => t + (parseFloat(v) || 0), 0);
             if (!totalBudget && catBudgets.length === 0) {
                 el.innerHTML = '<div class="tp-empty">尚未設定預算，點右上角「⚙ 設定」</div>';
                 return;
@@ -4196,7 +4197,7 @@ function loadLocalData() {
         }
         function openBudgetModal() {
             const b = state.budgets || { total: 0, cats: {} };
-            document.getElementById('bdTotalInput').value = b.total ? b.total : '';
+            document.getElementById('bdTotalInput').value = '';   // 由下方 bdSyncTotal() 依各類目加總填入
             document.getElementById('bdCatInputs').innerHTML = (state.categories || []).map((c, i) =>
                 '<div class="bd-set-row"><label>📂 ' + bdEsc(c) + '</label><input type="number" step="any" id="bdIn_' + i + '" data-cat="' + bdEsc(c) + '" value="' +
                 ((b.cats && b.cats[c]) ? b.cats[c] : '') + '" placeholder="不設">' +
@@ -4254,13 +4255,13 @@ function loadLocalData() {
         }
 
         function saveBudgetModal() {
-            const total = parseFloat(document.getElementById('bdTotalInput').value) || 0;
             const cats = {};
             document.querySelectorAll('#bdCatInputs input[data-cat]').forEach(inp => {
                 const v = parseFloat(inp.value);
                 if (v) cats[inp.dataset.cat] = v;
             });
-            state.budgets = { total: total || 0, cats };
+            const total = Object.values(cats).reduce((t, v) => t + v, 0);   // 總支 = 各類目加總
+            state.budgets = { total, cats };
             saveData();
             renderBudget();
             closeBudgetModal();
@@ -8271,5 +8272,22 @@ html body #avgToMonth::-webkit-date-and-time-value {
     margin: 0;
 }
 </style>
+<script>
+/* ✏️ 總支預算 = 各類目預算加總（自動連動，不可手動輸入） */
+(function(){
+    function bdSyncTotal(){
+        const t = document.getElementById('bdTotalInput');
+        if (!t) return;
+        let sum = 0;
+        document.querySelectorAll('#bdCatInputs input[data-cat]').forEach(i => { sum += parseFloat(i.value) || 0; });
+        t.value = sum ? sum : '';
+    }
+    window.bdSyncTotal = bdSyncTotal;
+    const box = document.getElementById('bdCatInputs');
+    if (box) box.addEventListener('input', bdSyncTotal);
+    const ob = window.openBudgetModal;
+    if (typeof ob === 'function') window.openBudgetModal = function(){ ob.apply(this, arguments); bdSyncTotal(); };
+})();
+</script>
 </body>
 </html>
