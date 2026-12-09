@@ -6143,7 +6143,6 @@ async function saveData() {
             </div>
         </div>
     </div>
-<!-- 🐻 拉拉熊浪漫飄落特效開始 🐻 -->
 <style>
 /* ========================================================
    🧸 特製：起始日期、結束日期框框高度完美對齊術
@@ -6174,76 +6173,10 @@ async function saveData() {
     height: 30px !important;
 }
 
-    /* 讓飄落的小圖示不會擋到妳原本按鈕的點擊 */
-    .rilakkuma-flake {
-        position: fixed;
-        top: -50px;
-        z-index: 9999;
-        user-select: none;
-        pointer-events: none;
-        animation: fall linear forwards;
-    }
-    /* 控制往下飄和搖擺的動畫 */
-    @keyframes fall {
-        0% {
-            transform: translateY(0) translateX(0) rotate(0deg);
-            opacity: 1;
-        }
-        100% {
-            transform: translateY(105vh) translateX(100px) rotate(360deg);
-            opacity: 0.3;
-        }
-    }
 </style>
-<script>
-    // 建立飄落小熊的魔法陣
-    function createRilakkuma() {
-        const icons = ['🧸','🌿','🪷','✨']; // 飄落的拉拉熊、小黃雞、草莓小熊
-        const flake = document.createElement('div');
-        
-        flake.className = 'rilakkuma-flake';
-        flake.innerText = icons[Math.floor(Math.random() * icons.length)];
-        
-        // 隨機讓每隻小熊的大小、位置、飄落速度都不一樣，才會自然漂亮
-        const size = Math.random() * 20 + 20; // 大小 20px ~ 20px
-        flake.style.fontSize = size + 'px';
-        flake.style.left = Math.random() * window.innerWidth + 'px';
-        
-        const duration = Math.random() * 4 + 4; // 飄落速度 4秒 ~ 4秒
-        flake.style.animationDuration = duration + 's';
-        
-        // 隨機微調透明度
-        flake.style.opacity = Math.random() * 0.5 + 0.5;
-        
-        document.body.appendChild(flake);
-        
-        // 飄到螢幕最下面後自動消失，網頁才不會卡卡
-        setTimeout(() => {
-            flake.remove();
-        }, duration * 3000);
-    }
-
-    // 每 3000 毫秒（約3秒）自動誕生一隻可愛的拉拉熊
-    setInterval(createRilakkuma, 3000);
-</script>
-<!-- 🐻 拉拉熊浪漫飄落特效結束 🐻 -->
 
 <!-- 🐾 拉拉熊游標隨從特效（黃金比例右下跟隨版） 🐾 -->
 <style>
-    /* 設定小隨從的樣式 */
-    #rilakkuma-follower {
-        position: fixed;
-        font-size: 30px;          /* 隨從的大小 */
-        z-index: 9998;            /* 讓牠待在按鈕下面，不影響操作 */
-        pointer-events: none;     /* 點擊直接穿透，絕不卡住網頁 */
-        user-select: none;
-        will-change: transform;
-        /* 讓跟隨的動作有滑順的延遲感（像小碎步在後面追） */
-        transition: transform 0.15s ease-out; 
-        left: 0;
-        top: 0;
-        transform: translate3d(0, 0, 0);
-    }
 
 
 /* 日期欄位：避免手機原生 date 控制項把外框撐爆，並提供「今天」快速跳轉 */
@@ -6876,19 +6809,7 @@ async function saveData() {
 #bdCatInputs input::placeholder { color: #FFE066 !important; opacity: 1 !important; }
 </style>
 
-<div id="rilakkuma-follower">🐻</div> 
 
-<script>
-    const follower = document.getElementById('rilakkuma-follower');
-    
-    window.addEventListener('mousemove', (e) => {
-        // 💡 黃金比例微調：改成 + 5，讓小熊緊緊貼在滑鼠指針的右下方，不留大空隙，又不會被遮到臉！
-        const x = e.clientX + 5;  // 往右挪 5 像素
-        const y = e.clientY + 5;  // 往下挪 5 像素
-        
-        follower.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    });
-</script>
 <!-- 🐾 拉拉熊游標隨從特效結束 🐾 -->
 
 
