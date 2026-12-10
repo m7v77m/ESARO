@@ -881,7 +881,7 @@
             font-size: 0.75rem;
         }
 
-        /* 類目均值：各類目每月日均 —— 樣式完全比照「每月類目支出佔比」（普通表格，欄位多時左右滾動） */
+        /* 類目均值：類目每月日均 —— 樣式完全比照「每月類目支出佔比」（普通表格，欄位多時左右滾動） */
         #cat-monthly-daily-wrap {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
@@ -3316,7 +3316,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                         <!-- 新增：類目均值分頁區塊 -->
                         <div id="tab-item-analysis" class="tab-content">
                            <div class="stat-section">
-                                <h4>🔍 類目均值：累計日均（依目前篩選結果）</h4>
+                                <h4>🔍 類目累計日均（依目前篩選結果）</h4>
                                 <div id="item-analysis-hint" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;"></div>
                                 <table>
                                     <thead>
@@ -3331,7 +3331,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                                 </table>
                             </div>
                             <div class="stat-section">
-                                <h4>📅 各類目每月日均（歷年）</h4>
+                                <h4>📅 類目每月日均（歷年）</h4>
                                 <div id="cat-monthly-daily-hint" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;"></div>
                                 <div id="cat-monthly-daily-wrap" style="overflow-x:auto;border-radius:var(--radius-sm);">
                                     <table id="cat-monthly-daily-table">
@@ -4967,7 +4967,7 @@ function loadLocalData() {
             html += row('支出最少的月份', `${minM}　${fmt(map[minM] || 0)}`, false);
             body.innerHTML = html;
 
-            // 各類目每月平均：區間內各月份該類目金額加總 ÷ 區間月數（跟上面總平均同一個分母）
+            // 類目每月平均：區間內各月份該類目金額加總 ÷ 區間月數（跟上面總平均同一個分母）
             if (catBody) {
                 const catMap = getAllMonthlyCategoryNet();
                 const catSum = {};
@@ -4986,10 +4986,10 @@ function loadLocalData() {
                     catBody.innerHTML = ch;
                 }
             }
-            if (note) note.textContent = '💡 用全部歷年資料計算（不受上方篩選影響），總支出同樣已扣掉飲食收入；區間內沒有紀錄的月份以 $0 計入平均。各類目每月平均＝該類目區間總額 ÷ 區間月數，加起來等於「平均每月總支出」。';
+            if (note) note.textContent = '💡 用全部歷年資料計算（不受上方篩選影響），總支出同樣已扣掉飲食收入；區間內沒有紀錄的月份以 $0 計入平均。類目每月平均＝該類目區間總額 ÷ 區間月數，加起來等於「平均每月總支出」。';
         }
 
-        // ----- 類目均值：累計日均 (1日~N日) -----
+        // ----- 類目累計日均 (1日~N日) -----
         // 沒有設定日期篩選 → 本月 1 日到今天
         // 有設定日期篩選   → 篩選的起日到迄日（只填一邊則另一邊用本月 1 日 / 今天）
         // ----- 類目均值：歷年「各類目 × 每月」的每日平均 -----
