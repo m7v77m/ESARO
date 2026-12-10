@@ -903,6 +903,31 @@
         #tab-item-analysis #cat-monthly-daily-table td:first-child {
             min-width: 76px;
         }
+        /* 固定欄(sticky)搭配 collapse 會讓橫線左右不齊 → 改成 separate，線畫在每個格子上 */
+        #tab-item-analysis #cat-monthly-daily-table {
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+        #tab-item-analysis #cat-monthly-daily-table th {
+            border-bottom: 2px solid var(--border-color) !important;
+        }
+        #tab-item-analysis #cat-monthly-daily-table td {
+            border-bottom: 1px solid var(--border-color) !important;
+        }
+        #tab-item-analysis #cat-monthly-daily-table tr:last-child td {
+            border-bottom: none !important;
+        }
+        #tab-item-analysis #cat-monthly-daily-table th:first-child,
+        #tab-item-analysis #cat-monthly-daily-table td:first-child {
+            border-right: 1px solid var(--border-color) !important;
+        }
+        /* 本月那一列：每個格子都上實色底（含固定欄） */
+        #tab-item-analysis #cat-monthly-daily-table tr.cmd-cur td {
+            background: #F3E1C4 !important;
+        }
 
         .text-edit-modal-overlay {
             display: none;
@@ -5057,7 +5082,7 @@ function loadLocalData() {
                 }).join('');
                 totalSum += rowSum; totalDays += d;
                 const isCur = k === curM;
-                const trStyle = isCur ? ' style="background:rgba(192,138,85,0.12);"' : '';
+                const trStyle = isCur ? ' class="cmd-cur"' : '';
                 return `<tr${trStyle}><td style="${stickyTd}">${k}<div style="color:var(--text-muted);font-size:0.75em;font-weight:400;">(${d}天)</div></td>${tds}` +
                     `<td style="text-align:center;white-space:nowrap;font-weight:800;color:var(--expense-color);">${fmt(rowSum / d)}</td></tr>`;
             }).join('');
