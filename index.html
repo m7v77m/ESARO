@@ -3308,6 +3308,16 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                                     <tbody id="stat-item-analysis-body"></tbody>
                                 </table>
                             </div>
+                            <div class="stat-section">
+                                <h4>📅 各類目每月日均（歷年）</h4>
+                                <div id="cat-monthly-daily-hint" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;"></div>
+                                <div id="cat-monthly-daily-wrap" style="overflow-x:auto;border-radius:var(--radius-sm);">
+                                    <table id="cat-monthly-daily-table">
+                                        <thead id="cat-monthly-daily-head"></thead>
+                                        <tbody id="cat-monthly-daily-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- 第七個 Sheet：帳戶金額 + 金流歷史明細 -->
@@ -4960,7 +4970,86 @@ function loadLocalData() {
         // ----- 類目均值：累計日均 (1日~N日) -----
         // 沒有設定日期篩選 → 本月 1 日到今天
         // 有設定日期篩選   → 篩選的起日到迄日（只填一邊則另一邊用本月 1 日 / 今天）
+        // ----- 類目均值：歷年「各類目 × 每月」的每日平均 -----
+        // 每月日均 = 該月該類目金額 ÷ 該月天數（本月只算到今天）；用全部歷年資料，不受上方篩選影響
+        // 金額算法同「月收支餘」：支出 + 飲食收入抵銷；顯示為正數
+        function renderCategoryMonthlyDaily() {
+            const head = document.getElementById('cat-monthly-daily-head');
+            const body = document.getElementById('cat-monthly-daily-body');
+            if (!head || !body) return;
+            const hint = document.getElementById('cat-monthly-daily-hint');
+            const catMap = getAllMonthlyCategoryNet();
+            const months = Object.keys(catMap).sort();
+            const empty = msg => {
+                head.innerHTML = '';
+                body.innerHTML = `<tr><td style="padding:13px;color:var(--text-muted);text-align:center;">${msg}</td></tr>`;
+                if (hint) hint.textContent = '';
+            };
+            if (!months.length) return empty('無資料');
+
+            const now = new Date();
+            const curM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            const lastM = months[months.length - 1] > curM ? months[months.length - 1] : curM;
+
+            // 從有資料的第一個月排到最後一個月（中間沒資料的月份以 0 計入）
+            const list = [];
+            let [y, m] = months[0].split('-').map(Number);
+            const [ey, em] = lastM.split('-').map(Number);
+            while ((y < ey || (y === ey && m <= em)) && list.length < 1200) {
+                list.push(y + '-' + String(m).padStart(2, '0'));
+                m++; if (m > 12) { m = 1; y++; }
+            }
+            const daysOf = ym => {
+                const [yy, mm] = ym.split('-').map(Number);
+                if (ym === curM) return now.getDate();          // 本月：只算到今天
+                return new Date(yy, mm, 0).getDate();
+            };
+
+            // 類目依「歷年總額」由大到小排（支出為負 → 取反）
+            const catTotal = {};
+            list.forEach(k => Object.keys(catMap[k] || {}).forEach(c => { catTotal[c] = (catTotal[c] || 0) - catMap[k][c]; }));
+            const cats = Object.keys(catTotal).filter(c => Math.abs(catTotal[c]) > 0.0001)
+                .sort((a, b) => catTotal[b] - catTotal[a]);
+            if (!cats.length) return empty('無資料');
+
+            const fmt = n => '$' + Number(n.toFixed(1)).toLocaleString();
+            const cell = v => Math.abs(v) < 0.05
+                ? '<td style="text-align:center;color:var(--text-muted);">-</td>'
+                : `<td style="text-align:center;white-space:nowrap;">${fmt(v)}</td>`;
+            const stickyTh = 'position:sticky;left:0;z-index:3;background:var(--bg-hover);white-space:nowrap;';
+            const stickyTd = 'position:sticky;left:0;z-index:1;background:var(--bg-card);font-weight:700;white-space:nowrap;text-align:center;';
+
+            head.innerHTML = '<tr><th style="' + stickyTh + '">月份<div style="font-weight:400;font-size:0.75em;">(天數)</div></th>' +
+                cats.map(c => `<th style="white-space:nowrap;">${bdEsc(c)}</th>`).join('') +
+                '<th style="white-space:nowrap;color:var(--expense-color);">合計日均</th></tr>';
+
+            const colSum = {}; let totalSum = 0, totalDays = 0;
+            let html = list.slice().reverse().map(k => {       // 最新月份排最上面
+                const d = daysOf(k);
+                let rowSum = 0;
+                const tds = cats.map(c => {
+                    const v = -((catMap[k] || {})[c] || 0);
+                    rowSum += v; colSum[c] = (colSum[c] || 0) + v;
+                    return cell(v / d);
+                }).join('');
+                totalSum += rowSum; totalDays += d;
+                const isCur = k === curM;
+                const trStyle = isCur ? ' style="background:rgba(192,138,85,0.12);"' : '';
+                return `<tr${trStyle}><td style="${stickyTd}">${k}<div style="color:var(--text-muted);font-size:0.75em;font-weight:400;">(${d}天)</div></td>${tds}` +
+                    `<td style="text-align:center;white-space:nowrap;font-weight:800;color:var(--expense-color);">${fmt(rowSum / d)}</td></tr>`;
+            }).join('');
+
+            // 最下面：歷年累計日均（所有月份總額 ÷ 所有天數）
+            html += '<tr class="total-row"><td style="' + stickyTd + 'background:var(--primary-light);">歷年日均<div style="font-size:0.75em;font-weight:400;">(' + totalDays + '天)</div></td>' +
+                cats.map(c => `<td style="text-align:center;white-space:nowrap;font-weight:700;">${fmt((colSum[c] || 0) / totalDays)}</td>`).join('') +
+                `<td style="text-align:center;white-space:nowrap;font-weight:800;color:var(--expense-color);">${fmt(totalSum / totalDays)}</td></tr>`;
+            body.innerHTML = html;
+
+            if (hint) hint.textContent = `💡 每月日均 = 該月類目金額 ÷ 該月天數（本月只算到今天）｜用全部歷年資料計算，不受上方篩選影響｜飲食收入已抵銷｜${list[0]} ～ ${lastM}，共 ${list.length} 個月｜左右可滑動`;
+        }
+
         function renderItemAnalysis(records) {
+            try { renderCategoryMonthlyDaily(); } catch (e) { console.error('renderCategoryMonthlyDaily', e); }
             const body = document.getElementById('stat-item-analysis-body');
             if (!body) return;
             const hint = document.getElementById('item-analysis-hint');
