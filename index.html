@@ -881,6 +881,29 @@
             font-size: 0.75rem;
         }
 
+        /* 類目均值：各類目每月日均 —— 欄寬比照「每月類目支出佔比」，欄位多時左右滾動 */
+        #cat-monthly-daily-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #tab-item-analysis #cat-monthly-daily-table {
+            table-layout: auto !important;      /* 解除此分頁「平均分欄」的限制 */
+            width: max-content !important;      /* 依內容撐開，不被壓進螢幕寬度 */
+            min-width: 100% !important;
+        }
+        #tab-item-analysis #cat-monthly-daily-table th,
+        #tab-item-analysis #cat-monthly-daily-table td {
+            width: auto !important;
+            min-width: 72px;
+            padding: 4px 8px !important;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        #tab-item-analysis #cat-monthly-daily-table th:first-child,
+        #tab-item-analysis #cat-monthly-daily-table td:first-child {
+            min-width: 76px;
+        }
+
         .text-edit-modal-overlay {
             display: none;
             position: fixed;
