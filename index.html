@@ -881,52 +881,26 @@
             font-size: 0.75rem;
         }
 
-        /* 類目均值：各類目每月日均 —— 欄寬比照「每月類目支出佔比」，欄位多時左右滾動 */
+        /* 類目均值：各類目每月日均 —— 樣式完全比照「每月類目支出佔比」（普通表格，欄位多時左右滾動） */
         #cat-monthly-daily-wrap {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
         #tab-item-analysis #cat-monthly-daily-table {
             table-layout: auto !important;      /* 解除此分頁「平均分欄」的限制 */
-            width: max-content !important;      /* 依內容撐開，不被壓進螢幕寬度 */
-            min-width: 100% !important;
+            width: 100% !important;
+            min-width: 500px;
         }
         #tab-item-analysis #cat-monthly-daily-table th,
         #tab-item-analysis #cat-monthly-daily-table td {
             width: auto !important;
-            min-width: 72px;
             padding: 4px 8px !important;
             font-size: 0.75rem;
             white-space: nowrap;
         }
-        #tab-item-analysis #cat-monthly-daily-table th:first-child,
-        #tab-item-analysis #cat-monthly-daily-table td:first-child {
-            min-width: 76px;
-        }
-        /* 固定欄(sticky)搭配 collapse 會讓橫線左右不齊 → 改成 separate，線畫在每個格子上 */
-        #tab-item-analysis #cat-monthly-daily-table {
-            border-collapse: separate !important;
-            border-spacing: 0 !important;
-            border: none !important;
-            border-radius: 0 !important;
-            overflow: visible !important;
-        }
-        #tab-item-analysis #cat-monthly-daily-table th {
-            border-bottom: 2px solid var(--border-color) !important;
-        }
-        #tab-item-analysis #cat-monthly-daily-table td {
-            border-bottom: 1px solid var(--border-color) !important;
-        }
-        #tab-item-analysis #cat-monthly-daily-table tr:last-child td {
-            border-bottom: none !important;
-        }
-        #tab-item-analysis #cat-monthly-daily-table th:first-child,
-        #tab-item-analysis #cat-monthly-daily-table td:first-child {
-            border-right: 1px solid var(--border-color) !important;
-        }
-        /* 本月那一列：每個格子都上實色底（含固定欄） */
+        /* 本月那一列：整列實色底（跟點選／滑過的反白同樣是整列） */
         #tab-item-analysis #cat-monthly-daily-table tr.cmd-cur td {
-            background: #F3E1C4 !important;
+            background: #F3E1C4;
         }
 
         .text-edit-modal-overlay {
@@ -5064,10 +5038,8 @@ function loadLocalData() {
             const cell = v => Math.abs(v) < 0.05
                 ? '<td style="text-align:center;color:var(--text-muted);">-</td>'
                 : `<td style="text-align:center;white-space:nowrap;">${fmt(v)}</td>`;
-            const stickyTh = 'position:sticky;left:0;z-index:3;background:var(--bg-hover);white-space:nowrap;';
-            const stickyTd = 'position:sticky;left:0;z-index:1;background:var(--bg-card);font-weight:700;white-space:nowrap;text-align:center;';
 
-            head.innerHTML = '<tr><th style="' + stickyTh + '">月份<div style="font-weight:400;font-size:0.75em;">(天數)</div></th>' +
+            head.innerHTML = '<tr><th>月份<div style="font-weight:400;font-size:0.75em;">(天數)</div></th>' +
                 cats.map(c => `<th style="white-space:nowrap;">${bdEsc(c)}</th>`).join('') +
                 '<th style="white-space:nowrap;color:var(--expense-color);">合計日均</th></tr>';
 
@@ -5083,12 +5055,12 @@ function loadLocalData() {
                 totalSum += rowSum; totalDays += d;
                 const isCur = k === curM;
                 const trStyle = isCur ? ' class="cmd-cur"' : '';
-                return `<tr${trStyle}><td style="${stickyTd}">${k}<div style="color:var(--text-muted);font-size:0.75em;font-weight:400;">(${d}天)</div></td>${tds}` +
+                return `<tr${trStyle}><td><strong>${k}</strong><div style="color:var(--text-muted);font-size:0.75em;font-weight:400;">(${d}天)</div></td>${tds}` +
                     `<td style="text-align:center;white-space:nowrap;font-weight:800;color:var(--expense-color);">${fmt(rowSum / d)}</td></tr>`;
             }).join('');
 
             // 最下面：歷年累計日均（所有月份總額 ÷ 所有天數）
-            html += '<tr class="total-row"><td style="' + stickyTd + 'background:var(--primary-light);">歷年日均<div style="font-size:0.75em;font-weight:400;">(' + totalDays + '天)</div></td>' +
+            html += '<tr class="total-row"><td><strong>歷年日均</strong><div style="font-size:0.75em;font-weight:400;">(' + totalDays + '天)</div></td>' +
                 cats.map(c => `<td style="text-align:center;white-space:nowrap;font-weight:700;">${fmt((colSum[c] || 0) / totalDays)}</td>`).join('') +
                 `<td style="text-align:center;white-space:nowrap;font-weight:800;color:var(--expense-color);">${fmt(totalSum / totalDays)}</td></tr>`;
             body.innerHTML = html;
