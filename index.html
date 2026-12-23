@@ -764,7 +764,7 @@
             color: var(--primary);
         }
         .text-income {
-            color: var(--income-color);
+            color: #385A37;
             font-weight: 700;
         }
         .text-expense {
@@ -2967,11 +2967,11 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
         <div class="row1" style="justify-content:center;gap:10px;flex-wrap:wrap;">
             <span><div class="tp-wrap" id="todayPanel">
             <div class="tp-tree" id="budgetBox">
-                <div class="tp-title">💰 本月預算 <button type="button" class="qa-mini" style="float:right;" onclick="openBudgetModal()">✍ 設定</button></div>
+                <div class="tp-title">🎯 本月預算（上方是目前支出額） <button type="button" class="qa-mini" style="float:right;" onclick="openBudgetModal()">✍ 設定</button></div>
                 <div id="budgetBody"></div>
             </div>
             <div class="tp-tree" style="margin-bottom:4px;">
-                <div class="tp-title">📊 一週支出 <small>（點日期可展開類目）</small></div>
+                <div class="tp-title">🧮 一週支出 <small>（點日期可展開類目）</small></div>
                 <div id="weekTree"></div>
             </div>
         </div></span>
@@ -2980,7 +2980,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
 
             <div class="top-section" id="top-section">
                 <div class="quick-date-container">
-                    <strong>📅 快速篩選：</strong>
+                    <strong>🔍 快速篩選：</strong>
                     <select id="quickYear" onchange="handleYearChange()"></select>
                     <span>年</span>
                    <div class="month-links" id="monthLinks">
@@ -3026,10 +3026,10 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                     <div class="form-group"><label>📂 類目名稱</label><select id="filterCategory" onchange="renderData(true)"><option value="">全部</option></select></div>
                     <div class="form-group"><label>👥 成員名稱</label><select id="filterTarget" onchange="renderData(true)"><option value="">全部</option></select></div>
                     <div class="form-group"><label>📍 消費地區</label><select id="filterRegion" onchange="renderData(true)"><option value="">全部</option></select></div>
-                    <div class="form-group" style="grid-column:span 2;"><label>🔍 關鍵字串（品名/規格/商家）</label>
+                    <div class="form-group" style="grid-column:span 2;"><label>🔎 關鍵字串（品名/規格/商家）</label>
                         <input type="text" id="filterItem" placeholder="輸入關鍵字自動過濾..." oninput="renderData(true)">
                     </div>
-                    <div class="form-group weekday-filter" id="weekdayFilter"><label>🗓️ 星期篩選（可複選）</label>
+                    <div class="form-group weekday-filter" id="weekdayFilter"><label>🗓 星期篩選（可複選）</label>
                         <div class="wd-links">
                             <a href="#" class="wd-chip" data-wd="6" onclick="toggleWeekday(6,this,event)">週六</a>
                             <a href="#" class="wd-chip" data-wd="0" onclick="toggleWeekday(0,this,event)">週日</a>
@@ -4201,7 +4201,7 @@ function loadLocalData() {
                     '<span class="bd-num"><span>$' + n0(spent) + ' /</span><span>$' + n0(budget) + '</span></span></div>';
             };
             if (totalBudget) {
-                html += row('🪷總支.', spend.total, totalBudget);
+                html += row('💸總支.', spend.total, totalBudget);
                 const pct = pctOf(spend.total, totalBudget);
                 if (totalBudget < 0) {
                     const left = Math.abs(totalBudget) - (spend.total < 0 ? Math.abs(spend.total) : 0);
