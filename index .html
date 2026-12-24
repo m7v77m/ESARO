@@ -3499,10 +3499,10 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
     <style>
     
         .bd-set-row input[type="number"] {
-            height: 27px !important;       /* 👈 高度微縮（從48px縮小到38px，剛剛好的厚度） */
+            height: 25px !important;       /* 👈 高度微縮（從48px縮小到25px，剛剛好的厚度） */
             border-radius: 14px !important;/* 👈 圓角加大（讓白色框框變得圓滾滾的更可愛） */
             padding: 0 12px !important;    /* 👈 保持內縮距離 */
-            font-size: 1.0rem !important; /* 👈 字體微調（保持大字好閱讀，同時完美適應新高度） */
+            font-size: 0.9rem !important;  /* 👈 字體微調（保持大字好閱讀，同時完美適應新高度） */
             font-color: #fff8eb;
             background: #8fa382;/* 
         }
@@ -4229,7 +4229,7 @@ function loadLocalData() {
             document.getElementById('bdCatInputs').innerHTML = (state.categories || []).map((c, i) =>
                 '<div class="bd-set-row"><label>📂 ' + bdEsc(c) + '</label><input type="number" step="any" id="bdIn_' + i + '" data-cat="' + bdEsc(c) + '" value="' +
                 ((b.cats && b.cats[c]) ? b.cats[c] : '') + '" placeholder="不設">' +
-                '<button type="button" class="bd-calc-btn" onclick="bdCalcOpen(\'bdIn_' + i + '\',\'' + bdEsc(c).replace(/'/g, "\\'") + '\')" title="計算機">🎨</button></div>').join('');
+                '<button type="button" class="bd-calc-btn" onclick="bdCalcOpen(\'bdIn_' + i + '\',\'' + bdEsc(c).replace(/'/g, "\\'") + '\')" title="計算機">🧮</button></div>').join('');
             bdCalcClose();
             document.getElementById('budgetModal').style.display = 'flex';
         }
@@ -4240,7 +4240,7 @@ function loadLocalData() {
         function bdCalcOpen(inputId, label) {
             bdCalcTarget = inputId;
             bdCalcExpr = '';
-            document.getElementById('bdCalcLabel').textContent = '🎲 計算：' + label;
+            document.getElementById('bdCalcLabel').textContent = '🧮 計算：' + label;
             document.getElementById('bdCalcPop').style.display = 'block';
             document.getElementById('bdScroll').style.maxHeight = '24vh';
             bdCalcUpdate();
@@ -6899,7 +6899,7 @@ async function saveData() {
 .bd-num { flex:0 0 62px; display:flex; flex-direction:column; align-items:flex-end; text-align:right; line-height:1.35; white-space:nowrap; font-size:0.68rem; color:var(--text-secondary); }
 .bd-note { font-size:0.68rem; margin:1px 0; text-align:center; color:var(--text-secondary); }.bd-note.over { color:var(--expense-color); font-weight:700; }
 .bd-set-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-.bd-set-row label { flex:0 0 110px; font-size:0.8rem; font-weight:600; color:var(--text-primary); }
+.bd-set-row label { flex:0 0 110px; font-size:0.9rem; font-weight:600; color:var(--text-primary); }
 .bd-set-row input { flex:1; min-width:0; }
 
 .bd-calc-btn { flex:0 0 auto; width:auto; margin:0; border:none; background: transparent;; color:#fff; border-radius:10px; padding:7px 10px; font-size:0.95rem; cursor:pointer; }
