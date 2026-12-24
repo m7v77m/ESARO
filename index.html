@@ -959,6 +959,7 @@
             padding: 8px 30px;
             border-radius: var(--radius-full);
             border: none;
+            font-size: 14.5px;
             font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
@@ -3511,7 +3512,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
     <div class="text-edit-modal-box" style="max-width:440px;max-height:94vh;overflow-y:auto;">
         <h4>💰 每月預算設定 <span class="text-muted">（留空 = 不設；支出填負數、收入填正數）</span></h4>
         <div id="bdScroll" style="max-height:52vh;overflow-y:auto;">
-            <div class="bd-set-row"><label>💰總支出額度（自動加總）</label><input type="number" id="bdTotalInput" step="any" readonly placeholder="自動 = 各類目加總" style="opacity:.95;"></div>
+            <div class="bd-set-row"><label>💰總支出額度（自動加總）</label><input type="number" id="bdTotalInput" step="any" readonly placeholder="自動 = 各類目加總" style="opacity:.95;"><button type="button" class="bd-calc-btn" title="計算機" aria-hidden="true" tabindex="-1">🧮</button></div>
             <div id="bdCatInputs"></div>
         </div>
         <div id="bdCalcPop" class="calculator-pop" style="display:none;position:static;width:auto;margin:10px 0 0;box-shadow:none;">
