@@ -3028,7 +3028,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                     <div class="form-group"><label>👥 成員名稱</label><select id="filterTarget" onchange="renderData(true)"><option value="">全部</option></select></div>
                     <div class="form-group"><label>📍 消費地區</label><select id="filterRegion" onchange="renderData(true)"><option value="">全部</option></select></div>
                     <div class="form-group" style="grid-column:span 2;"><label>🔎 關鍵字串（品名/規格/商家）</label>
-                        <input type="text" id="filterItem" placeholder="輸入關鍵字自動過濾..." oninput="renderData(true)">
+                        <input type="text" id="filterItem" list="filterKeywordHistory" placeholder="輸入關鍵字自動過濾..." oninput="renderData(true)"><datalist id="filterKeywordHistory"></datalist>
                     </div>
                     <div class="form-group weekday-filter" id="weekdayFilter"><label>🗓 星期篩選（可複選）</label>
                         <div class="wd-links">
@@ -7948,7 +7948,8 @@ body .right-panel .card {
         region:    'regionHistory',
         itemName:  'itemHistory',
         spec:      'specHistory',
-        quantity:  'quantityHistory'
+        quantity:  'quantityHistory',
+        filterItem:'filterKeywordHistory'
     };
     var MAX_SHOW = 40;
 
@@ -8314,6 +8315,9 @@ html body #avgToMonth::-webkit-date-and-time-value {
     const ob = window.openBudgetModal;
     if (typeof ob === 'function') window.openBudgetModal = function(){ ob.apply(this, arguments); bdSyncTotal(); };
 })();
+</script>
+<script>
+(function(){var KEY='filterKeywordHistoryList';var input=document.getElementById('filterItem');var dl=document.getElementById('filterKeywordHistory');if(!input||!dl)return;function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}function render(){dl.innerHTML='';load().forEach(function(v){var o=document.createElement('option');o.value=v;dl.appendChild(o)})}function save(){var v=input.value.trim();if(!v)return;var list=load().filter(function(x){return x!==v});list.unshift(v);list=list.slice(0,50);localStorage.setItem(KEY,JSON.stringify(list));render()}render();input.addEventListener('change',save);input.addEventListener('blur',save);})();
 </script>
 </body>
 </html>
