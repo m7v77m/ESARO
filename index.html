@@ -10,7 +10,7 @@
 
     <!-- 2. Supabase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
     <style>
         /* ===== 奶茶色 + 抹茶色 主題變數 ===== */
@@ -2919,7 +2919,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                             <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)">
                             <a href="#" onclick="document.getElementById('importFile').click()"><i class="fa-solid fa-file-import"></i> 匯入全備份 JSON</a>
                             <a href="#" onclick="exportJSON(event)"><i class="fa-solid fa-file-export"></i> 匯出全備份 JSON</a>
-                            <a href="#" onclick="exportXLSX(event)"><i class="fa-solid fa-file-excel"></i> 匯出試算表 EXCEL</a>
+                            <a href="#" onclick="exportXLSX(event)"><i class="fa-solid fa-file-excel"></i> 匯出數據表 Excel</a>
                             <div class="divider"></div>
                             <a href="#" class="danger-text" onclick="createNewFile()"><i class="fa-solid fa-trash-can"></i> 開新檔案 (清空)</a>
                         </div>
@@ -5751,16 +5751,16 @@ async function saveData() {
   // 雲端同步（登入後才會同步；非同步，不阻塞）
   if (typeof cloudPushSoon === 'function') cloudPushSoon();
 }
-        // ----- 匯出試算表 (.xlsx) -----
+        // ----- 匯出數據表 (.xlsx) -----
         async function exportXLSX(event) {
             if (event && typeof event.preventDefault === 'function') event.preventDefault();
             if (typeof XLSX === 'undefined') {
-                alert('❌ 試算表元件尚未載入，請確認網路連線後重新整理頁面再試。');
+                alert('❌ 數據表元件尚未載入，請確認網路連線後重新整理頁面再試。');
                 return;
             }
             try {
                 const num = v => (v === '' || v == null || isNaN(Number(v))) ? (v || '') : Number(v);
-                // 日期轉成 Excel 日期序號，才能在試算表裡排序、篩選（不受時區影響）
+                // 日期轉成 Excel 日期序號，才能在數據表裡排序、篩選（不受時區影響）
                 const date = v => {
                     const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
                     if (!m) return v || '';
@@ -5931,9 +5931,39 @@ async function saveData() {
                     newestFirst(state.assetRecords, 'date').map(r => [date(r.date), num(r.amount), r.note || '']));
 
 
-                const filename = `時來運轉試算表_${getTodayDateString()}.xlsx`;
+                // 全部工作表：微軟正黑體、上下左右置中、標題加粗
+                const titles = ['全部支出平均值', '類目支出平均值', '類目', '每月類目支出佔比', '每月收支結餘統計', '月份',
+                    '總年度前10名綜合消費支出', '總年度前10名飲食消費地區', '名次'];
+                wb.SheetNames.forEach(name => {
+                    const ws = wb.Sheets[name];
+                    const range = XLSX.utils.decode_range(ws['!ref']);
+                    for (let r = range.s.r; r <= range.e.r; r++) {
+                        const first = ws[XLSX.utils.encode_cell({ r, c: 0 })];
+                        const bold = r === 0 || (name !== '明細列表' && !!first && titles.includes(first.v));
+                        for (let c = range.s.c; c <= range.e.c; c++) {
+                            const ref = XLSX.utils.encode_cell({ r, c });
+                            const cell = ws[ref] || (ws[ref] = { t: 's', v: '' });
+                            cell.s = {
+                                font: { name: '微軟正黑體', sz: 10, color: { rgb: '4F6228' }, bold },
+                                alignment: { horizontal: 'center', vertical: 'center' }
+                            };
+                        }
+                    }
+                });
+
+                const filename = `時來運轉數據表_${getTodayDateString()}.xlsx`;
                 const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-                const blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: mime });
+                // 凍結「每週支出」「成員分析」的標題列（元件不支援，直接寫入工作表 XML）
+                const zip = XLSX.CFB.read(new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' })), { type: 'array' });
+                ['每週支出', '成員分析'].forEach(name => {
+                    const file = XLSX.CFB.find(zip, `/xl/worksheets/sheet${wb.SheetNames.indexOf(name) + 1}.xml`);
+                    const xml = new TextDecoder().decode(new Uint8Array(file.content)).replace(
+                        /<sheetView([^>]*?)\/>/,
+                        '<sheetView$1><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView>');
+                    file.content = new TextEncoder().encode(xml);
+                    file.size = file.content.length;
+                });
+                const blob = new Blob([new Uint8Array(XLSX.CFB.write(zip, { fileType: 'zip', type: 'array' }))], { type: mime });
 
                 // iPhone / iPad：使用系統分享面板（與 JSON 全備份相同做法）
                 if (navigator.share && typeof File !== 'undefined') {
@@ -5943,7 +5973,7 @@ async function saveData() {
                     catch (e) { canShareFile = false; }
                     if (canShareFile) {
                         try {
-                            await navigator.share({ title: '時來運轉｜試算表', files: [file] });
+                            await navigator.share({ title: '時來運轉｜數據表', files: [file] });
                             return;
                         } catch (shareErr) {
                             if (shareErr && shareErr.name === 'AbortError') return;
@@ -5959,7 +5989,7 @@ async function saveData() {
                 a.click();
                 setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 500);
             } catch (err) {
-                console.error('匯出試算表失敗:', err);
+                console.error('匯出數據表失敗:', err);
                 alert('❌ 匯出失敗：' + (err.message || err));
             }
         }
