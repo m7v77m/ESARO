@@ -2919,7 +2919,7 @@ input[type="date"] { pointer-events: none !important; }   /* 不再叫出系統�
                             <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)">
                             <a href="#" onclick="document.getElementById('importFile').click()"><i class="fa-solid fa-file-import"></i> 匯入全備份 JSON</a>
                             <a href="#" onclick="exportJSON(event)"><i class="fa-solid fa-file-export"></i> 匯出全備份 JSON</a>
-                            <a href="#" onclick="exportXLSX(event)"><i class="fa-solid fa-file-excel"></i> 匯出數據表 Excel</a>
+                            <a href="#" onclick="exportXLSX(event)"><i class="fa-solid fa-file-excel"></i> 匯出數據表 EXCEL</a>
                             <div class="divider"></div>
                             <a href="#" class="danger-text" onclick="createNewFile()"><i class="fa-solid fa-trash-can"></i> 開新檔案 (清空)</a>
                         </div>
@@ -5760,7 +5760,7 @@ async function saveData() {
             }
             try {
                 const num = v => (v === '' || v == null || isNaN(Number(v))) ? (v || '') : Number(v);
-                // 日期轉成 Excel 日期序號，才能在數據表裡排序、篩選（不受時區影響）
+                // 日期轉成 EXCEL 日期序號，才能在數據表裡排序、篩選（不受時區影響）
                 const date = v => {
                     const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
                     if (!m) return v || '';
